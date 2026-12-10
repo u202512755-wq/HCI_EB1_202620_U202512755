@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoHuella | Tu impacto sostenible diario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- HEADER GLOBAL CON TAB BAR -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#transporte" class="brand" data-tab="transporte" aria-label="EcoHuella Inicio">
+        <span class="brand-icon" aria-hidden="true">🌿</span>
+        <span class="brand-name">EcoHuella</span>
+      </a>
+
+      <nav class="tab-bar" role="tablist" aria-label="Navegación principal">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="transporte">
+          Transporte
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="recomendamos">
+          Te recomendamos
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="habitos">
+          Maneja tus hábitos
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==========================================
+         PÁGINA 1: TRANSPORTE
+         ========================================== -->
+    <section id="view-transporte" class="view-section active" aria-labelledby="tab-transporte">
+      <!-- T1: Resumen semanal + Subtarjeta añadir transporte -->
+      <article class="card card-full">
+        <div class="card-header-flex">
+          <div>
+            <span class="badge-pill">Semana actual</span>
+            <h2>Resumen Semanal de Huella de Carbono (Transporte)</h2>
+            <p class="subtitle">Monitorea las emisiones generadas por tus traslados diarios.</p>
+          </div>
+          <div class="metric-highlight">
+            <span id="total-co2-value" class="metric-number">18.4</span>
+            <span class="metric-unit">kg CO₂e</span>
+          </div>
+        </div>
+
+        <div class="transport-summary-grid">
+          <div class="summary-bars" id="transport-breakdown">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <!-- Sub-tarjeta interna para añadir transporte usado -->
+          <aside class="sub-card">
+            <h3>+ Añadir transporte usado</h3>
+            <form id="form-add-transport" class="form-grid">
+              <div class="form-group">
+                <label for="transport-type">Medio de transporte</label>
+                <select id="transport-type" required>
+                  <option value="bicicleta" data-factor="0">Bicicleta (0 kg CO₂/km)</option>
+                  <option value="caminata" data-factor="0">Caminata (0 kg CO₂/km)</option>
+                  <option value="metro" data-factor="0.04">Metro / Tren eléctrico (0.04 kg/km)</option>
+                  <option value="bus" data-factor="0.09">Autobús público (0.09 kg/km)</option>
+                  <option value="moto" data-factor="0.11">Motocicleta (0.11 kg/km)</option>
+                  <option value="auto" data-factor="0.21" selected>Auto particular (0.21 kg/km)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="transport-km">Distancia recorrida (km)</label>
+                <input type="number" id="transport-km" min="0.5" max="500" step="0.5" placeholder="Ej. 8.5" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Registrar trayecto</button>
+            </form>
+          </aside>
+        </div>
+      </article>
+
+      <!-- Fila inferior: Izquierda Rutas / Derecha Estacionamientos -->
+      <div class="grid-2-cols">
+        <!-- Debajo izquierda de T1: Encontrar rutas entre dos puntos -->
+        <article class="card">
+          <h2>Encontrar Rutas Sostenibles</h2>
+          <p class="subtitle">Calcula la alternativa más limpia entre origen y destino.</p>
+          <form id="form-route-finder" class="form-stack">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="route-origin">Punto de origen</label>
+                <input type="text" id="route-origin" placeholder="Ej. Miraflores" value="Parque Central" required />
+              </div>
+              <div class="form-group">
+                <label for="route-dest">Punto de destino</label>
+                <input type="text" id="route-dest" placeholder="Ej. San Isidro" value="Centro Empresarial" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar ruta ecológica</button>
+          </form>
+
+          <div id="route-result" class="route-result-box" aria-live="polite">
+            <div class="route-visual">
+              <div class="route-node">
+                <span class="dot"></span>
+                <strong id="vis-origin">Parque Central</strong>
+              </div>
+              <div class="route-line">
+                <span class="route-tag" id="vis-mode">Ciclovía + Metro Línea 1 · 18 min · 0.12 kg CO₂</span>
+              </div>
+              <div class="route-node">
+                <span class="dot end"></span>
+                <strong id="vis-dest">Centro Empresarial</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Debajo derecha de T1: Buscar estacionamientos con filtros e imagen -->
+        <article class="card">
+          <h2>Buscar Estacionamientos Eco &amp; Park-and-Ride</h2>
+          <p class="subtitle">Filtra por tarifa, ubicación y disponibilidad alta.</p>
+
+          <div class="filters-bar">
+            <div class="form-group">
+              <label for="filter-parking-price">Precio máx. / hora</label>
+              <select id="filter-parking-price">
+                <option value="all">Todos los precios</option>
+                <option value="0">Gratis (Bicis / EV)</option>
+                <option value="5">Hasta $5 / h</option>
+                <option value="10">Hasta $10 / h</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filter-parking-zone">Ubicación</label>
+              <select id="filter-parking-zone">
+                <option value="all">Todas las zonas</option>
+                <option value="Centro">Centro</option>
+                <option value="Norte">Zona Norte</option>
+                <option value="Sur">Zona Sur</option>
+              </select>
+            </div>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="filter-parking-high" checked />
+              <span>Disponibilidad alta</span>
+            </label>
+          </div>
+
+          <div id="parking-list" class="parking-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+        </article>
+      </div>
+
+      <!-- IA DEBAJO DE TODO: Chatbot transporte según tu tiempo -->
+      <article class="card card-ai">
+        <div class="ai-header">
+          <span class="ai-badge">IA EcoRuta</span>
+          <h2>Asistente de Transporte según tu Tiempo</h2>
+        </div>
+        <div class="ai-split-layout">
+          <!-- Izquierda: Espacio de escritura y botón enviar -->
+          <div class="ai-input-pane">
+            <label for="ai-transport-input">Cuéntame cuánto tiempo tienes y a dónde vas:</label>
+            <textarea id="ai-transport-input" rows="3" placeholder="Ej. Tengo 25 minutos para llegar a la universidad a 4 km y no quiero contaminar..."></textarea>
+            <button type="button" id="btn-ai-transport-send" class="btn btn-primary">Enviar consulta</button>
+          </div>
+
+          <!-- Derecha: Respuesta y botón generar ruta -->
+          <div class="ai-output-pane">
+            <div id="ai-transport-response" class="ai-response-box">
+              Ingresa tu tiempo disponible a la izquierda para recibir una recomendación personalizada de movilidad baja en carbono.
+            </div>
+            <button type="button" id="btn-ai-generate-route" class="btn btn-outline" disabled>
+              Generar ruta recomendada
+            </button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==========================================
+         PÁGINA 2: TE RECOMENDAMOS
+         ========================================== -->
+    <section id="view-recomendamos" class="view-section" hidden>
+      <div class="grid-2-cols align-stretch">
+        <!-- Columna Izquierda: 2 Tarjetas (T1 y T2) -->
+        <div class="col-stack">
+          <!-- T1: Hábitos en tendencia (solo título, al presionar muestra foro, estrellas 1-5 y autor) -->
+          <article class="card">
+            <h2>Hábitos en Tendencia</h2>
+            <p class="subtitle">Haz clic en un título para abrir el foro comunitario y ver valoraciones.</p>
+            <div id="trending-habits-list" class="trending-list">
+              <!-- Renderizado dinámico por JS -->
+            </div>
+          </article>
+
+          <!-- T2: Recomendar hábito -->
+          <article class="card">
+            <h2>Recomendar un Hábito</h2>
+            <p class="subtitle">Comparte una acción sostenible con la comunidad.</p>
+            <form id="form-recommend-habit" class="form-stack">
+              <div class="form-group">
+                <label for="rec-title">Título del hábito</label>
+                <input type="text" id="rec-title" placeholder="Ej. Compostaje doméstico en balcón" required />
+              </div>
+              <div class="form-group">
+                <label for="rec-desc">Descripción</label>
+                <textarea id="rec-desc" rows="3" placeholder="Explica cómo aplicarlo paso a paso y su beneficio..." required></textarea>
+              </div>
+              <div class="form-group">
+                <label for="rec-zone">Zona específica (opcional)</label>
+                <input type="text" id="rec-zone" placeholder="Ej. Distrito Miraflores / Zonas urbanas" />
+              </div>
+              <button type="submit" class="btn btn-primary">Crear recomendación</button>
+              <p id="rec-confirmation" class="confirmation-msg" role="status" hidden></p>
+            </form>
+          </article>
+        </div>
+
+        <!-- Columna Derecha (T3): Objetos ecológicos con búsqueda y filtro de precio -->
+        <article class="card full-height-card">
+          <h2>Objetos Ecológicos Recomendados</h2>
+          <p class="subtitle">Productos reutilizables y de bajo impacto verificados.</p>
+
+          <div class="filters-bar">
+            <div class="form-group flex-grow">
+              <label for="eco-search">Buscar producto</label>
+              <input type="search" id="eco-search" placeholder="Buscar botella, cepillo, bolsa..." />
+            </div>
+            <div class="form-group">
+              <label for="eco-price-filter">Filtro de precio</label>
+              <select id="eco-price-filter">
+                <option value="all">Todos</option>
+                <option value="15">Menos de $15</option>
+                <option value="30">Menos de $30</option>
+                <option value="50">Menos de $50</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="eco-products-grid" class="products-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+        </article>
+      </div>
+
+      <!-- IA DEBAJO DE TODO: Recomendación de tendencia + paso a paso + mostrar otra -->
+      <article class="card card-ai">
+        <div class="ai-header">
+          <span class="ai-badge">IA EcoTendencia</span>
+          <h2>Generador Paso a Paso de Hábitos en Tendencia</h2>
+        </div>
+        <div class="ai-trend-box">
+          <div class="ai-trend-top">
+            <div>
+              <span class="subtitle">Tendencia sugerida ahora:</span>
+              <h3 id="ai-trend-title">Desconexión fantasma nocturna (Zero Standby)</h3>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="btn-ai-steps" class="btn btn-primary">Paso a paso</button>
+              <button type="button" id="btn-ai-next-trend" class="btn btn-outline">Mostrar otra recomendación</button>
+            </div>
+          </div>
+          <ol id="ai-trend-steps" class="steps-list" hidden>
+            <!-- Pasos generados por JS -->
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <!-- ==========================================
+         PÁGINA 3: MANEJA TUS HÁBITOS
+         ========================================== -->
+    <section id="view-habitos" class="view-section" hidden>
+      <div class="grid-2-cols align-stretch">
+        <!-- Columna Izquierda: 2 tarjetas (T1 y T2) -->
+        <div class="col-stack">
+          <!-- T1: Rueda de porcentaje respecto a semana pasada + números -->
+          <article class="card">
+            <h2>Comparativa Semanal de Huella</h2>
+            <p class="subtitle">Variación porcentual frente a tu registro de la semana pasada.</p>
+
+            <div class="wheel-container">
+              <div class="progress-wheel" id="carbon-wheel" role="img" aria-label="Reducción del 22% respecto a la semana pasada">
+                <div class="wheel-inner">
+                  <span id="wheel-percent" class="wheel-percent">-22%</span>
+                  <span class="wheel-label">vs. semana pasada</span>
+                </div>
+              </div>
+
+              <div class="wheel-stats">
+                <div class="stat-box">
+                  <span class="stat-title">Semana pasada</span>
+                  <strong id="past-week-co2" class="stat-value">42.5 kg CO₂</strong>
+                </div>
+                <div class="stat-box highlight">
+                  <span class="stat-title">Semana actual</span>
+                  <strong id="current-week-co2" class="stat-value">33.1 kg CO₂</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- T2: Recomendación diaria con palabras técnicas en celeste clicables -->
+          <article class="card">
+            <span class="badge-pill">Recomendación diaria</span>
+            <h2>Consejo Sostenible del Día</h2>
+            <p class="daily-tip-text">
+              Reduce tu <button type="button" class="tech-term" data-term="huella_hidrica">huella hídrica</button> y evita el
+              <button type="button" class="tech-term" data-term="consumo_vampiro">consumo vampiro</button> usando regletas con interruptor; así disminuyes las
+              <button type="button" class="tech-term" data-term="emisiones_alcance_2">emisiones de alcance 2</button> de tu hogar.
+            </p>
+            <div id="term-definition-box" class="term-popover" hidden>
+              <div class="term-popover-header">
+                <strong id="term-title">Término</strong>
+                <button type="button" id="close-term-box" aria-label="Cerrar definición">✕</button>
+              </div>
+              <p id="term-desc"></p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Columna Derecha (T3): Cuadros con hábitos guardados + detalle + editar/agregar -->
+        <article class="card full-height-card">
+          <div class="card-header-flex">
+            <div>
+              <h2>Tus Hábitos Guardados</h2>
+              <p class="subtitle">Haz clic en cualquier hábito para ver su detalle e impacto.</p>
+            </div>
+          </div>
+
+          <div id="saved-habits-grid" class="habits-cards-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <!-- Panel de detalle del hábito seleccionado -->
+          <div id="habit-detail-panel" class="habit-detail-box" hidden>
+            <div class="detail-top">
+              <h3 id="detail-habit-title">Título del hábito</h3>
+              <span class="badge-pill" id="detail-habit-freq">Diario</span>
+            </div>
+            <p id="detail-habit-desc">Descripción detallada del hábito.</p>
+            <p class="impact-note" id="detail-habit-impact">Ahorro estimado: 1.5 kg CO₂ / semana</p>
+          </div>
+
+          <!-- Opciones abajo: Editar y Agregar hábito -->
+          <div class="card-footer-actions">
+            <button type="button" id="btn-edit-habit" class="btn btn-outline">Editar hábito seleccionado</button>
+            <button type="button" id="btn-open-add-habit" class="btn btn-primary">+ Agregar hábito</button>
+          </div>
+
+          <!-- Formulario inline para agregar / editar hábito -->
+          <form id="form-manage-habit" class="sub-card mt-1" hidden>
+            <h3 id="manage-habit-form-title">Nuevo hábito sostenible</h3>
+            <input type="hidden" id="edit-habit-id" />
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="habit-name-input">Nombre del hábito</label>
+                <input type="text" id="habit-name-input" required placeholder="Ej. Llevar termo reutilizable" />
+              </div>
+              <div class="form-group">
+                <label for="habit-freq-input">Frecuencia</label>
+                <select id="habit-freq-input">
+                  <option value="Diario">Diario</option>
+                  <option value="3 veces/semana">3 veces/semana</option>
+                  <option value="Semanal">Semanal</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="habit-detail-input">Detalle y meta</label>
+              <input type="text" id="habit-detail-input" required placeholder="Ej. Evita 5 vasos desechables a la semana (-0.8 kg CO₂)" />
+            </div>
+            <div class="btn-group">
+              <button type="submit" class="btn btn-primary">Guardar hábito</button>
+              <button type="button" id="btn-cancel-habit-form" class="btn btn-outline">Cancelar</button>
+            </div>
+          </form>
+        </article>
+      </div>
+
+      <!-- CHATBOT ABAJO DE TODO: Recomendación de creación de hábitos -->
+      <article class="card card-ai">
+        <div class="ai-header">
+          <span class="ai-badge">IA Hábitos</span>
+          <h2>Asistente Creador de Hábitos Personalizados</h2>
+        </div>
+        <div class="ai-habit-creator">
+          <div class="ai-habit-proposal">
+            <span class="subtitle">Hábito recomendado para ti:</span>
+            <h3 id="ai-habit-suggestion-title">Ducha eficiente de 5 minutos con temporizador</h3>
+            <p id="ai-habit-suggestion-desc">Ahorra hasta 45 litros de agua caliente por ducha y reduce 2.4 kg de CO₂ semanales.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-ai-create-habit" class="btn btn-primary">Crear hábito</button>
+            <button type="button" id="btn-ai-another-habit" class="btn btn-outline">Mostrar otro</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
